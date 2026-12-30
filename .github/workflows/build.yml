@@ -1,0 +1,75 @@
+name: build
+
+# Every push is built, so a change that does not compile is seen at once.
+# A tag like v1.0.0 also makes the installer public as a release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the compiler
+        shell: powershell
+        run: .\tools\fetch.ps1
+
+      - name: Build the app
+        shell: powershell
+        run: |
+          .\source\build.ps1 -OutputDir dist\app
+          Get-ChildItem dist\app | Format-Table Name, Length
+
+      - name: Check that the built app answers
+        shell: powershell
+        run: |
+          & dist\app\StudioDisplay.cmd help
+          if ($LASTEXITCODE -ne 0) { throw "the built app did not answer 'help'" }
+          & dist\app\StudioDisplay.cmd render dist\panel.png
+          if (-not (Test-Path dist\panel.png)) { throw 'the panel could not be drawn' }
+
+      - name: Check the Stream Deck part and the scripts
+        shell: powershell
+        run: |
+          node --check streamdeck\local.studio.display.sdPlugin\main.js
+          if ($LASTEXITCODE -ne 0) { throw 'main.js does not read' }
+          node -e "const d=require('./streamdeck/local.studio.display.sdPlugin/draw.js');for(const k of Object.keys(d.KEYS))for(let f=0;f<24;f++){const s=d.key(k,null,f)+d.key(k,{connected:true,level:.5,mode:'auto',zoom:1.5,zoomMin:1,zoomMax:2.2,blurStrength:.5,camera:'following'},f);if(/NaN|undefined/.test(s))throw new Error(k)};console.log('icons draw')"
+          if ($LASTEXITCODE -ne 0) { throw 'the icons do not draw' }
+          foreach ($script in 'tools\fetch.ps1', 'camera\setup.ps1', 'streamdeck\install.ps1', 'source\build.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$null, [ref]$errors)
+            if ($errors) { throw "$script does not read: $($errors[0].Message)" }
+          }
+          python -m py_compile camera\follow.py camera\backdrop.py camera\matte_worker.py camera\make_static.py
+
+      - name: Build the installer
+        shell: powershell
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE -ne 0) { throw 'Inno Setup could not be installed' } }
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.0.0' }
+          & $iscc "/DVersion=$version" installer\StudioDisplay.iss
+          if ($LASTEXITCODE -ne 0) { throw 'the installer was not built' }
+          Get-Item dist\StudioDisplaySetup.exe | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudioDisplaySetup
+          path: |
+            dist/StudioDisplaySetup.exe
+            dist/panel.png
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist\StudioDisplaySetup.exe --title "Studio Display $($env:GITHUB_REF_NAME.Substring(1))" --notes-file docs\release-notes.md
