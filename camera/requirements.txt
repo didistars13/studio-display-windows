@@ -1,0 +1,4 @@
+# What the camera part runs on. These exact versions are the ones it was written and tried with.
+numpy==2.6.0
+opencv-python-headless==5.1.0.95
+onnxruntime-directml==1.24.4

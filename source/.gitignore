@@ -1,0 +1,20 @@
+# Build output
+dist/
+*.dll
+*.pdb
+*.exe
+*.ico
+
+# Preview renders (regenerate with Gaffer.ps1 render)
+*.png
+!docs/images/*.png
+
+# Editors
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS
+Thumbs.db
+desktop.ini

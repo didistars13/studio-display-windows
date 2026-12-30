@@ -1,0 +1,234 @@
+{
+ "UUID": "local.studio.display",
+ "Name": "Studio Display",
+ "Version": "1.0.0.0",
+ "Author": "Studio",
+ "Description": "Apple Studio Display on Windows: screen off, brightness, the camera that follows you, blur.",
+ "Icon": "imgs/logo",
+ "Category": "Studio Display",
+ "CategoryIcon": "imgs/category",
+ "SDKVersion": 2,
+ "CodePath": "main.js",
+ "Nodejs": {
+  "Version": "24"
+ },
+ "Software": {
+  "MinimumVersion": "7.1"
+ },
+ "OS": [
+  {
+   "Platform": "windows",
+   "MinimumVersion": "10"
+  }
+ ],
+ "Actions": [
+  {
+   "UUID": "local.studio.display.dark",
+   "Name": "Screen off",
+   "Tooltip": "Makes the screen black and as dim as it goes while the computer keeps working. Any key on the keyboard, or this one, brings it back.",
+   "Icon": "imgs/darkIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/dark",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.auto",
+   "Name": "Auto",
+   "Tooltip": "Brightness by the screen's own light sensor.",
+   "Icon": "imgs/autoIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/auto",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.clock",
+   "Name": "Clock",
+   "Tooltip": "Brightness by the clock: a day level and a night level.",
+   "Icon": "imgs/clockIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/clock",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.manual",
+   "Name": "Manual",
+   "Tooltip": "Brightness by hand.",
+   "Icon": "imgs/manualIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/manual",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.follow",
+   "Name": "Follow",
+   "Tooltip": "The camera follows you and zooms: on or off.",
+   "Icon": "imgs/followIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/follow",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.blur",
+   "Name": "Blur",
+   "Tooltip": "The room behind you goes soft in the camera's picture: on or off.",
+   "Icon": "imgs/blurIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/blur",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.camera",
+   "Name": "Camera",
+   "Tooltip": "Opens or closes the window that shows the camera's picture.",
+   "Icon": "imgs/cameraIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/camera",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.lid",
+   "Name": "Lid",
+   "Tooltip": "Stay awake with the lid closed while the screen is attached: on or off.",
+   "Icon": "imgs/lidIcon",
+   "Controllers": [
+    "Keypad"
+   ],
+   "States": [
+    {
+     "Image": "imgs/lid",
+     "ShowTitle": false
+    }
+   ]
+  },
+  {
+   "UUID": "local.studio.display.level",
+   "Name": "Brightness",
+   "Icon": "imgs/levelIcon",
+   "Controllers": [
+    "Encoder"
+   ],
+   "States": [
+    {
+     "Image": "imgs/level",
+     "ShowTitle": false
+    }
+   ],
+   "Encoder": {
+    "layout": "layouts/level.json",
+    "TriggerDescription": {
+     "Rotate": "Brightness, by hand",
+     "Push": "Auto / by hand",
+     "Touch": "Screen off"
+    }
+   }
+  },
+  {
+   "UUID": "local.studio.display.zoom",
+   "Name": "Zoom",
+   "Icon": "imgs/zoomIcon",
+   "Controllers": [
+    "Encoder"
+   ],
+   "States": [
+    {
+     "Image": "imgs/zoom",
+     "ShowTitle": false
+    }
+   ],
+   "Encoder": {
+    "layout": "layouts/zoom.json",
+    "TriggerDescription": {
+     "Rotate": "Wide / close",
+     "Push": "Follow on / off",
+     "Touch": "Show the camera"
+    }
+   }
+  },
+  {
+   "UUID": "local.studio.display.soft",
+   "Name": "Blur strength",
+   "Icon": "imgs/softIcon",
+   "Controllers": [
+    "Encoder"
+   ],
+   "States": [
+    {
+     "Image": "imgs/soft",
+     "ShowTitle": false
+    }
+   ],
+   "Encoder": {
+    "layout": "layouts/soft.json",
+    "TriggerDescription": {
+     "Rotate": "Soft / strong",
+     "Push": "Blur on / off",
+     "Touch": "Blur on / off"
+    }
+   }
+  },
+  {
+   "UUID": "local.studio.display.day",
+   "Name": "Clock level",
+   "Icon": "imgs/dayIcon",
+   "Controllers": [
+    "Encoder"
+   ],
+   "States": [
+    {
+     "Image": "imgs/day",
+     "ShowTitle": false
+    }
+   ],
+   "Encoder": {
+    "layout": "layouts/day.json",
+    "TriggerDescription": {
+     "Rotate": "This time of day's brightness",
+     "Push": "By the clock on / off",
+     "Touch": "By the clock"
+    }
+   }
+  }
+ ]
+}

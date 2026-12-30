@@ -1,0 +1,16 @@
+# build output and your own settings
+/app/
+/dist/
+# the compiler and reference files (190 MB): tools\fetch.ps1 fetches them
+/tools/*
+!/tools/fetch.ps1
+# the camera part's own Python, and what it writes while running
+camera/venv/
+camera/__pycache__/
+camera/*.log
+camera/*.log.old
+camera/status.json
+camera/status.json.tmp
+camera/control.json
+# the trained file for the blur (15 MB, fetched by camera\setup.ps1) and the copy made from it
+camera/rvm_*.onnx
