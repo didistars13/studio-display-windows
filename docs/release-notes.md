@@ -12,4 +12,4 @@ without administrator rights, and starts with Windows.
 - The screen's microphone kept for calls
 - A Stream Deck page with living icons
 
-Tried on one desk so far (Windows 11, the newer Studio Display). If it misbehaves on yours, please open an issue.
+The app has been tried on one desk so far (Windows 11, the newer Studio Display). The installer itself is brand new: GitHub built it from the source, and nobody has run it on a second computer yet. If either misbehaves on yours, please open an issue and say what you saw.

@@ -25,9 +25,6 @@ And for a Stream Deck: eight keys and four dials whose pictures are drawn live f
 
 ## Install
 
-> **The one-file installer is not published yet.** It comes with the first release, in a day or so.
-> Until then, *Build it yourself* further down gets you there in three lines.
-
 1. Download **StudioDisplaySetup.exe** from the [latest release](https://github.com/didistars13/studio-display-windows/releases/latest) and run it.
 2. Windows will say *"Windows protected your PC"*: the installer is not signed, because a signing
    certificate costs money every year and this is a free project. Choose **More info**, then **Run anyway**.
