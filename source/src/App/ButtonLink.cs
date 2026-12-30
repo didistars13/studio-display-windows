@@ -55,6 +55,19 @@ namespace Gaffer.App
             get { lock (_clients) return _clients.Count; }
         }
 
+        /// <summary>A line for the log when somebody comes to the door or leaves (from any thread).</summary>
+        public event Action<string> Noted;
+
+        private void Note(string line)
+        {
+            Action<string> handler = Noted;
+            if (handler != null)
+            {
+                try { handler(line); }
+                catch (Exception) { }
+            }
+        }
+
         public void Start()
         {
             var thread = new Thread(Accept) { IsBackground = true, Name = "ButtonLink" };
@@ -103,6 +116,7 @@ namespace Gaffer.App
                     var client = new Client(pipe);
                     lock (_clients)
                         _clients.Add(client);
+                    Note("somebody came to the door (" + Listeners + " there now)");
                     new Thread(() => Read(client)) { IsBackground = true, Name = "ButtonLink reader" }.Start();
                     new Thread(client.Write) { IsBackground = true, Name = "ButtonLink writer" }.Start();
                     _dispatcher.BeginInvoke(new Action(() =>
@@ -143,6 +157,8 @@ namespace Gaffer.App
             lock (_clients)
                 _clients.Remove(client);
             client.Close();
+            if (!_closed)
+                Note("somebody left the door (" + Listeners + " there now)");
         }
 
         /// <summary>The signed-in user may talk to the app; nobody may from another computer.</summary>

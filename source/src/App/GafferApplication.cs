@@ -175,7 +175,9 @@ namespace Gaffer.App
             // version, or Windows restarted at night): he is asleep, so it goes dark again at once.
             // Longer ago: a screen left at its dimmest is hard to read by day, so the brightness
             // goes back where it was.
-            if (_settings.DarkSavedLevel >= 0)
+            // (Whether it was dark is told by the time written down, not by the brightness: with
+            // the Apple screen away there is no brightness to remember, and dark is dark all the same.)
+            if (_settings.DarkSavedLevel >= 0 || !string.IsNullOrEmpty(_settings.DarkSeenAt))
             {
                 double level = _settings.DarkSavedLevel;
                 DateTime seen;
@@ -188,7 +190,8 @@ namespace Gaffer.App
                 }
                 else
                 {
-                    _brightness.SetLevel(level, 0, BrightnessOrigin.Adaptive);
+                    if (level >= 0)
+                        _brightness.SetLevel(level, 0, BrightnessOrigin.Adaptive);
                     NoteDark("the app starts and finds the screen left dark long ago: brightness put back");
                     _settings.DarkSavedLevel = -1;
                     _settings.DarkSeenAt = string.Empty;
@@ -221,6 +224,7 @@ namespace Gaffer.App
             // The door for buttons (a Stream Deck): what the app is doing, five times a second
             // at most and only when something changed, and what a button wishes.
             _buttons = new ButtonLink(_application.Dispatcher, ButtonState, OnButtonWish);
+            _buttons.Noted += line => NoteTo("buttons.log", line);
             _buttons.Start();
             _buttonTimer = new DispatcherTimer(DispatcherPriority.Background);
             _buttonTimer.Interval = TimeSpan.FromMilliseconds(200);
@@ -444,9 +448,14 @@ namespace Gaffer.App
         /// <summary>dark.log answers "why did the screen come on at night?".</summary>
         private static void NoteDark(string line)
         {
+            NoteTo("dark.log", line);
+        }
+
+        private static void NoteTo(string log, string line)
+        {
             try
             {
-                string path = AppPaths.LogPath("dark.log");
+                string path = AppPaths.LogPath(log);
                 if (System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > 65536)
                     System.IO.File.WriteAllText(path, string.Empty);
                 System.IO.File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss") + " " + line + Environment.NewLine);
