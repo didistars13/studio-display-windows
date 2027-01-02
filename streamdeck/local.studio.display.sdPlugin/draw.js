@@ -32,12 +32,13 @@ const DIALS = {
   level: {c: '#ffb454'},
   zoom:  {c: '#a8e86b'},
   soft:  {c: '#ff8fc7'},
-  day:   {c: '#7ad4ff'}
+  day:   {c: '#7ad4ff'},
+  deck:  {c: '#46ffce'}                 // the Stream Deck's own light
 };
 /* With no app to ask, everything is shown as it would be at rest. */
 const REST = {connected: false, level: 0.4, nits: 0, mode: '', dark: false, lux: -1, lid: false, awake: false,
   follow: false, zoom: 1.5, zoomMin: 1, zoomMax: 2.2, blur: false, blurStrength: 0.5, camera: 'off',
-  cameraOpen: false, mic: false, isDay: true, dayLevel: 0.6, nightLevel: 0.35};
+  cameraOpen: false, mic: false, isDay: true, dayLevel: 0.6, nightLevel: 0.35, deck: -1, deckFound: false};
 
 const line = (x1, y1, x2, y2, c, w, o = 1) =>
   `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${n(o)}"/>`;
@@ -180,6 +181,17 @@ function dial(name, state, frame) {
     [[20 + 3 * Math.sin(a), 26, 0], [64 + 3 * Math.cos(a), 30, 1], [52, 14 + 2 * Math.sin(a + 1), 2], [22, 58, 3]].forEach(([x, y, i]) =>
       body += s.blur ? circle(x, y, size * (0.8 + 0.1 * i), c, 0.26 + 0.1 * Math.sin(a + i)) : circle(x, y, size, 'none', 0.8, '#7c8499', 2.2));
     body += circle(42, 38, 9, '#ffffff') + path('M22 68 Q42 44 62 68 Z', '#ffffff', 2, '#ffffff');
+  } else if (name === 'deck') {
+    // A lamp: a ring with a core and rays that turn; larger the brighter. A moon while the screen is dark.
+    const lit = s.deck >= 0 ? s.deck : 0.5, ring = 10 + 5 * lit;
+    if (s.dark) body = moon(42, 42, 17, '#cfd8ff', '#0c1220', -18 + 6 * Math.sin(a));
+    else {
+      body = circle(42, 42, ring, 'none', 1, c, 4.5) + circle(42, 42, 3.5 + 2.5 * lit, c);
+      for (let i = 0; i < 8; i++) {
+        const r = TAU * (i / 8 + p / 8);
+        body += line(42 + Math.cos(r) * (ring + 7), 42 + Math.sin(r) * (ring + 7), 42 + Math.cos(r) * (ring + 12 + 6 * lit), 42 + Math.sin(r) * (ring + 12 + 6 * lit), c, 4);
+      }
+    }
   } else {
     // The day's arc with the sun or the moon on it, where the clock says it is.
     const now = s.at ? new Date(s.at) : new Date(), hours = now.getHours() + now.getMinutes() / 60;
@@ -194,7 +206,7 @@ function dial(name, state, frame) {
 
 function words(name, state) {
   const s = state;
-  if (!s) return {device: 'DISPLAY', reading: 'NO APP', level: 0};
+  if (!s) return {device: name === 'deck' ? 'DECK' : 'DISPLAY', reading: 'NO APP', level: 0};
   if (name === 'level') {
     const label = s.dark ? 'SCREEN OFF' : s.mode === 'auto' ? 'AUTO' : s.mode === 'schedule' ? 'CLOCK' : 'BY HAND';
     return {device: label, reading: s.connected ? Math.round(s.level * 100) + '%' : '--', level: Math.round(s.level * 100)};
@@ -203,6 +215,8 @@ function words(name, state) {
     const t = clamp((s.zoom - s.zoomMin) / Math.max(0.01, s.zoomMax - s.zoomMin), 0, 1);
     return {device: 'ZOOM', reading: s.follow ? s.zoom.toFixed(1) + 'x' : 'OFF', level: s.follow ? Math.round(t * 100) : 0};
   }
+  if (name === 'deck')
+    return {device: 'DECK', reading: !s.deckFound ? '--' : s.dark ? 'DARK' : s.deck < 0 ? 'TURN' : Math.round(s.deck * 100) + '%', level: s.deck > 0 && !s.dark ? Math.round(s.deck * 100) : 0};
   if (name === 'soft')
     return {device: 'BLUR', reading: s.blur ? Math.round(s.blurStrength * 100) + '%' : 'OFF', level: s.blur ? Math.round(s.blurStrength * 100) : 0};
   const level = s.isDay ? s.dayLevel : s.nightLevel;

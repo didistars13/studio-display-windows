@@ -1,5 +1,5 @@
 'use strict';
-/* Studio Display on a Stream Deck: eight keys and four dials for the Studio Display app.
+/* Studio Display on a Stream Deck: eight keys and five dials for the Studio Display app.
 
    The app (https://github.com/didistars13/studio-display-windows) keeps a small door open, the
    named pipe \\.\pipe\StudioDisplay: it says what it is doing, one line of JSON each time
@@ -15,7 +15,8 @@ const draw = require('./draw.js');
 const arg = k => process.argv[process.argv.indexOf('-' + k) + 1];
 const ws = new WebSocket('ws://127.0.0.1:' + arg('port'));
 const shown = new Map();              // what is on the Stream Deck now: context -> {name, dial, last}
-let state = null, pipe = null, buffer = '', frame = 0, asked = 0;
+const held = new Map();               // dials pushed in right now: context -> was it turned meanwhile?
+let state = null, pipe = null, buffer = '', frame = 0, asked = 0, deckShown = 0;
 
 /* ---- the app's door --------------------------------------------------------------------------- */
 
@@ -62,13 +63,15 @@ const PRESS = {
   level: () => ({do: 'mode', to: state && state.mode === 'auto' ? 'manual' : 'auto'}),
   zoom: () => ({do: 'follow'}),
   soft: () => ({do: 'blur'}),
-  day: () => ({do: 'mode', to: state && state.mode === 'schedule' ? 'manual' : 'schedule'})
+  day: () => ({do: 'mode', to: state && state.mode === 'schedule' ? 'manual' : 'schedule'}),
+  deck: () => ({do: 'dark'})
 };
 const TURN = {
   level: ticks => ({do: 'level', by: 0.02 * ticks}),
   zoom: ticks => ({do: 'zoom', by: 0.04 * ticks}),
   soft: ticks => ({do: 'blurStrength', by: 0.04 * ticks}),
-  day: ticks => ({do: 'clock', by: 0.02 * ticks})
+  day: ticks => ({do: 'clock', by: 0.02 * ticks}),
+  deck: ticks => ({do: 'deckLight', by: 0.02 * ticks})
 };
 const TAP = {                                              // a finger on the strip above a dial
   level: () => ({do: 'dark'}),
@@ -84,8 +87,12 @@ function paint() {
   for (const [context, it] of shown) {
     let event, payload;
     if (it.dial) {
+      // The brightness dial, pushed in and turned, is the knob for the Stream Deck's own light:
+      // for a moment it shows that instead.
+      const deck = it.name === 'level' && Date.now() < deckShown;
       event = 'setFeedback';
-      payload = {art: draw.dial(it.name, state, frame), ...draw.words(it.name, state)};
+      payload = {art: draw.dial(deck ? 'deck' : it.name, state, frame), ...draw.words(deck ? 'deck' : it.name, state)};
+      if (deck) payload.device = 'DECK LIGHT';
     } else {
       event = 'setImage';
       payload = {image: 'data:image/svg+xml;charset=utf8,' + draw.key(it.name, state, frame), target: 0};
@@ -110,10 +117,22 @@ ws.onmessage = e => {
     paint();
   } else if (m.event === 'willDisappear') {
     shown.delete(m.context);
-  } else if (m.event === 'keyDown' || m.event === 'dialDown') {
+  } else if (m.event === 'keyDown') {
     if (PRESS[name]) wish(PRESS[name]());
+  } else if (m.event === 'dialDown') {
+    held.set(m.context, false);                          // a push counts when the dial is let go ...
+  } else if (m.event === 'dialUp') {
+    const turned = held.get(m.context);
+    held.delete(m.context);
+    if (turned === false && PRESS[name]) wish(PRESS[name]());   // ... unless it was turned while held
   } else if (m.event === 'dialRotate') {
-    if (TURN[name] && Number.isInteger(m.payload.ticks)) wish(TURN[name](m.payload.ticks));
+    if (!Number.isInteger(m.payload.ticks)) return;
+    if (m.payload.pressed) held.set(m.context, true);
+    if (m.payload.pressed && name === 'level') {           // pushed in and turned: the Stream Deck's own light
+      deckShown = Date.now() + 1800;
+      wish(TURN.deck(m.payload.ticks));
+      paint();
+    } else if (TURN[name]) wish(TURN[name](m.payload.ticks));
   } else if (m.event === 'touchTap') {
     if (TAP[name]) wish(TAP[name]());
   }

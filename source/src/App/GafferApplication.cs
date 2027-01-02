@@ -41,6 +41,8 @@ namespace Gaffer.App
         private readonly MicrophoneKeeper _microphone;
         private readonly CameraFollowHost _camera;
         private readonly DarkScreen _dark = new DarkScreen();
+        private readonly StreamDeckLight _deck = new StreamDeckLight();
+        private DispatcherTimer _deckSoon;
         private double _darkSavedLevel = -1;
         private DateTime _darkSince;
         private bool _keepDarkOnQuit;
@@ -225,6 +227,9 @@ namespace Gaffer.App
             // at most and only when something changed, and what a button wishes.
             _buttons = new ButtonLink(_application.Dispatcher, ButtonState, OnButtonWish);
             _buttons.Noted += line => NoteTo("buttons.log", line);
+            // The Stream Deck program sets its own light when it starts, and our part of it comes
+            // to the door right after: the moment to say our level again.
+            _buttons.Came += () => DeckLightSoon(1500);
             _buttons.Start();
             _buttonTimer = new DispatcherTimer(DispatcherPriority.Background);
             _buttonTimer.Interval = TimeSpan.FromMilliseconds(200);
@@ -419,6 +424,9 @@ namespace Gaffer.App
 
             _dark.Show();
             _darkSince = DateTime.Now;
+            // The Stream Deck glows into a dark room as well: it goes dark with the screen.
+            if (_settings.DeckDarkWithScreen && _settings.DeckLight >= 0)
+                _deck.Again(0);
             NoteDark(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "dark ({0}): {1} screen(s), keyboard {2}, brightness was {3:0}%",
                 asker, _dark.Screens, _dark.HasKeyboard ? "taken" : "NOT taken", Math.Max(0, _darkSavedLevel) * 100));
@@ -431,6 +439,8 @@ namespace Gaffer.App
             _dark.Close();
 
             _brightness.Held = false;
+            if (_settings.DeckLight >= 0)
+                _deck.Again(_settings.DeckLight);
             if (_darkSavedLevel >= 0)
                 _brightness.SetLevel(_darkSavedLevel, 300, BrightnessOrigin.Adaptive);
             _darkSavedLevel = -1;
@@ -492,6 +502,8 @@ namespace Gaffer.App
                 .Add("isDay", _schedule.IsDay(DateTime.Now))
                 .Add("dayLevel", _schedule.DayLevel)
                 .Add("nightLevel", _schedule.NightLevel)
+                .Add("deck", _settings.DeckLight)
+                .Add("deckFound", _deck.Found)
                 .ToString();
         }
 
@@ -540,6 +552,17 @@ namespace Gaffer.App
                         _scheduleApplied = double.NaN;
                         _scheduleHeldUntil = DateTime.MinValue;
                         TickSchedule();
+                        PersistSoon();
+                    }
+                    break;
+
+                case "deckLight":
+                    if (hasBy || hasTo)
+                    {
+                        // Never set here yet: start from the middle rather than from nothing.
+                        double from = _settings.DeckLight >= 0 ? _settings.DeckLight : 0.5;
+                        _settings.DeckLight = Math.Max(0.02, Math.Min(1, hasTo ? target : from + amount));
+                        _deck.Set(_settings.DeckLight);
                         PersistSoon();
                     }
                     break;
@@ -602,6 +625,28 @@ namespace Gaffer.App
             RefreshUi(false);
             RefreshExtras();
             _buttons.Publish();
+        }
+
+        /// <summary>
+        /// Puts the Stream Deck's light where the app's settings have it (or dark, while the screen
+        /// is dark), a moment from now. Nothing happens while no level was ever set here.
+        /// </summary>
+        private void DeckLightSoon(int milliseconds)
+        {
+            if (_deckSoon == null)
+            {
+                _deckSoon = new DispatcherTimer();
+                _deckSoon.Tick += (s, e) =>
+                {
+                    _deckSoon.Stop();
+                    if (_settings.DeckLight < 0)
+                        return;
+                    _deck.Again(_dark.IsShown && _settings.DeckDarkWithScreen ? 0 : _settings.DeckLight);
+                };
+            }
+            _deckSoon.Stop();
+            _deckSoon.Interval = TimeSpan.FromMilliseconds(Math.Max(1, milliseconds));
+            _deckSoon.Start();
         }
 
         /// <summary>A knob sends many small steps: the settings file is written once it rests.</summary>
@@ -779,6 +824,7 @@ namespace Gaffer.App
             _microphone.Enabled = _settings.UseScreenMicrophone;
             ApplyCameraSettings();
             SetMode(_settings.Mode);
+            DeckLightSoon(1);
 
             ReregisterHotkeys();
 

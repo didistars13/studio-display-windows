@@ -229,6 +229,27 @@
      "Touch": "By the clock"
     }
    }
+  },
+  {
+   "UUID": "local.studio.display.deck",
+   "Name": "Deck light",
+   "Icon": "imgs/deckIcon",
+   "Controllers": [
+    "Encoder"
+   ],
+   "States": [
+    {
+     "Image": "imgs/deck",
+     "ShowTitle": false
+    }
+   ],
+   "Encoder": {
+    "layout": "layouts/deck.json",
+    "TriggerDescription": {
+     "Rotate": "The Stream Deck's own light",
+     "Push": "Screen off"
+    }
+   }
   }
  ]
 }

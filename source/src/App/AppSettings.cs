@@ -100,6 +100,8 @@ namespace Gaffer.App
             DarkSavedLevel = -1;
             DarkSeenAt = string.Empty;
             LidAlsoWith = string.Empty;
+            DeckLight = -1;
+            DeckDarkWithScreen = true;
             StartWithWindows = true;
         }
 
@@ -154,6 +156,15 @@ namespace Gaffer.App
         /// seven-letter id and a name: "ACR100D:Predator, DEL41A8:Dell". Apple's own are always in.
         /// </summary>
         public string LidAlsoWith { get; set; }
+
+        /// <summary>
+        /// The light of a Stream Deck's own screens, 0.02 to 1. -1: never set here, and then the
+        /// app leaves the deck's light alone (it cannot ask the deck what it is).
+        /// </summary>
+        public double DeckLight { get; set; }
+
+        /// <summary>"Screen off" takes the Stream Deck dark too, and brings it back with the screen.</summary>
+        public bool DeckDarkWithScreen { get; set; }
 
         public bool StartWithWindows { get; set; }
 
@@ -348,6 +359,8 @@ namespace Gaffer.App
             settings.DarkSavedLevel = file.GetDouble("darkSavedLevel", d.DarkSavedLevel);
             settings.DarkSeenAt = file.GetString("darkSeenAt", d.DarkSeenAt);
             settings.LidAlsoWith = file.GetString("lidAlsoAwakeWith", d.LidAlsoWith);
+            settings.DeckLight = file.GetDouble("streamDeckLight", d.DeckLight);
+            settings.DeckDarkWithScreen = file.GetBool("streamDeckDarkWithScreen", d.DeckDarkWithScreen);
             settings.StartWithWindows = file.GetBool("startWithWindows", d.StartWithWindows);
 
             foreach (KeyValuePair<string, string> entry in file.GetPrefixed("framing."))
@@ -478,6 +491,8 @@ namespace Gaffer.App
             yield return SettingsEntry.Of("cameraBlurStrength", CameraBlurStrength, "How strong that blur is (0 = a little soft .. 1 = only shapes and light).");
             yield return SettingsEntry.Of("darkSavedLevel", DarkSavedLevel, "The app's own note while the screen is dark: the brightness to go back to. -1 = none. Leave it alone.");
             yield return SettingsEntry.Of("darkSeenAt", DarkSeenAt, "The app's own note: when the screen was last known to be dark. Leave it alone.");
+            yield return SettingsEntry.Of("streamDeckLight", DeckLight, "The light of a Stream Deck's own screens (0.02 .. 1). -1 = never set here: the app then leaves it alone.");
+            yield return SettingsEntry.Of("streamDeckDarkWithScreen", DeckDarkWithScreen, "Screen off takes the Stream Deck dark too, and brings it back with the screen.");
             yield return SettingsEntry.Of("lidAlsoAwakeWith", LidAlsoWith, "Other screens that keep the laptop awake with the lid closed: id and name, e.g. ACR100D:Predator, DEL41A8:Dell (the id is the seven letters after DISPLAY\\ in Device Manager, Details, Hardware Ids).");
             yield return SettingsEntry.Of("startWithWindows", StartWithWindows, "Start when you sign in to Windows.");
 

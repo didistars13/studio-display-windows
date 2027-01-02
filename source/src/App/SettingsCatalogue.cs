@@ -171,7 +171,12 @@ namespace Gaffer.App
                 new SettingGroup("Microphone",
                     new ToggleSetting("Screen's microphone for calls",
                         "Windows hands calls to your headphones' small microphone each time they connect. This puts the screen's microphone back.",
-                        () => s.UseScreenMicrophone, v => s.UseScreenMicrophone = v)));
+                        () => s.UseScreenMicrophone, v => s.UseScreenMicrophone = v)),
+                new SettingGroup("Stream Deck",
+                    new NumberSetting("The Stream Deck's own light", "How bright its keys and strip are. The app keeps this, so every page and Screen off can use it. (0 here means: never set, left alone.)",
+                        0, 100, 2, () => Math.Max(0, s.DeckLight) * 100, v => s.DeckLight = v < 2 ? -1 : v / 100.0) { Format = "0", Unit = "%" },
+                    new ToggleSetting("Dark together with Screen off", "Screen off takes the Stream Deck dark too, and brings it back with the screen.",
+                        () => s.DeckDarkWithScreen, v => s.DeckDarkWithScreen = v)));
         }
 
         private static SettingPage BuildHotkeyPage(AppSettings s)

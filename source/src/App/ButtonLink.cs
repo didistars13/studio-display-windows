@@ -29,6 +29,7 @@ namespace Gaffer.App
     ///   {"do":"follow"} {"do":"blur"} {"do":"lid"} {"do":"mic"}      each switches over
     ///   {"do":"zoom","by":0.05} {"do":"blurStrength","by":0.05} {"do":"clock","by":0.02}
     ///   {"do":"camera"}                       opens or closes the "Show camera" window
+    ///   {"do":"deckLight","by":0.02}          the Stream Deck's own light (or "to":0.8)
     /// </summary>
     public sealed class ButtonLink : IDisposable
     {
@@ -57,6 +58,9 @@ namespace Gaffer.App
 
         /// <summary>A line for the log when somebody comes to the door or leaves (from any thread).</summary>
         public event Action<string> Noted;
+
+        /// <summary>Somebody new is at the door (raised on the app's own thread).</summary>
+        public event Action Came;
 
         private void Note(string line)
         {
@@ -121,6 +125,9 @@ namespace Gaffer.App
                     new Thread(client.Write) { IsBackground = true, Name = "ButtonLink writer" }.Start();
                     _dispatcher.BeginInvoke(new Action(() =>
                     {
+                        Action came = Came;
+                        if (came != null)
+                            came();
                         _lastState = _state();
                         client.Post(_lastState);
                     }));

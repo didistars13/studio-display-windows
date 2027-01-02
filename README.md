@@ -13,13 +13,13 @@ Free, open, no account, nothing leaves your computer.
 | In the panel | What it does |
 | --- | --- |
 | **Brightness**: Manual / Schedule / Auto | By hand, by the clock (a day level and a night level with a slow glide between them), or by the screen's own light sensor. Windows itself cannot set this screen's brightness at all. |
-| **Screen off** | The Apple screen has no button. This makes the screen black and as dim as it goes while the computer keeps working, for the night. Any key brings it back with the brightness it had; a nudged mouse does not. |
+| **Screen off** | The Apple screen has no button. This makes the screen black and as dim as it goes while the computer keeps working, for the night. Any key brings it back with the brightness it had; a nudged mouse does not. A Stream Deck goes dark with it and comes back with it. |
 | **Stay awake with the lid closed** | While the Apple screen shows a picture, closing the laptop's lid does nothing. Without the screen the laptop sleeps as usual. Quitting the app gives the lid back to Windows. |
 | **Camera follows me** | Call programs get a camera named **Studio Display (follows you)**. Its picture follows your face and zooms in when you step back, out when you come near: what Apple calls Center Stage, which the screen does not offer on Windows. The real camera is on only while a program shows that camera. |
 | **Blur the room behind me** | In that same camera the room behind you goes soft, the way it does behind a real lens, and you stay sharp. |
 | **Screen's microphone for calls** | Puts the screen's microphone back whenever Windows hands calls to a Bluetooth headset's small one. |
 
-And for a Stream Deck: eight keys and four dials whose pictures are drawn live from what the app is doing.
+And for a Stream Deck: eight keys and five dials whose pictures are drawn live from what the app is doing.
 
 <p align="center"><img src="docs/streamdeck.png" alt="The Stream Deck page" width="560"></p>
 
@@ -65,6 +65,12 @@ Deck 7.1 or newer. With the app not running, a key says NO APP, and a press star
 | Zoom | wide / close | follow on / off | show the camera |
 | Blur | soft / strong | blur on / off | blur on / off |
 | Clock level | this time of day's brightness | by the clock on / off | by the clock |
+| Deck light | the Stream Deck's own light | Screen off | |
+
+The Stream Deck's own light can also be changed from the Display page without giving up a dial for it:
+**push the Brightness dial in and turn it.** The app keeps that level (a deck cannot be asked what its
+light is), which is how Screen off can take the deck dark and bring it back. The "Deck light" dial is
+in the actions list to put on any page; it is not on the finished page, whose four dials are taken.
 
 ## Good to know
 
